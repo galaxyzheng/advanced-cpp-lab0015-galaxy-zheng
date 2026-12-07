@@ -24,14 +24,17 @@ std::size_t Graph::edgeCount() const noexcept {
 }
 
 bool Graph::addVertex(const Vertex& vertex) {
-    (void)vertex;
-    throw std::logic_error("Student implementation required: addVertex");
+    if (adjacency_.find(vertex) != adjacency_.end()) return false;
+    const std::vector<Vertex> nullEdges;
+    adjacency_.insert({vertex, nullEdges});
+    return true;
+    //throw std::logic_error("Student implementation required: addVertex");
 }
 
 bool Graph::addEdge(const Vertex& from, const Vertex& to, int weight) {
-    (void)from;
-    (void)to;
-    (void)weight;
+    auto fi = adjacency_.find(from);
+    auto ti = adjacency_.find(to);
+    if (fi == adjacency_.end() || ti == adjacency_.end()) return false;
     throw std::logic_error("Student implementation required: addEdge");
 }
 
