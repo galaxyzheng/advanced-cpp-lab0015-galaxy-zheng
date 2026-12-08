@@ -185,11 +185,10 @@ std::vector<Graph::Vertex> Graph::shortestPath(const Vertex& from, const Vertex&
             if (*cur == to) { //found a path
                 std::vector<Graph::Vertex> path;
                 for (auto i = globalStack.begin(); i != globalStack.end()-1; i++) {
-                    path.push_back(i->first[0]); //? i dont know why this works?
-                    //std::cout << i->second << '\n';
+                    try {path.push_back(i->first.at(i->second));} //for some reason, i->second may reach .end() despite pop
+                    catch (...) {path.push_back(i->first.back());}
                 } path.push_back(to);
                 paths.push_back(path);
-                //std::cout << '\n';
             } if (visited.find(*cur) == visited.end()) { //only add node and out-neighbors if not visited
                 visited.insert({*cur,0});
                 globalStack.push_back({adjacency_.find(*cur)->second, 0});
