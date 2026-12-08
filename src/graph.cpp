@@ -71,12 +71,12 @@ bool Graph::removeEdge(const Vertex& from, const Vertex& to) {
 }
 
 bool Graph::containsVertex(const Vertex& vertex) const {
-    return (adjacency_.find(vertex) != adjacency_.end());
+    return (adjacency_.find(vertex) == adjacency_.end()) ? false : true;
     //throw std::logic_error("Student implementation required: containsVertex");
 }
 
 bool Graph::containsEdge(const Vertex& from, const Vertex& to) const {
-    return (weights_.find({from,to}) != weights_.end());
+    return (weights_.find({from,to}) == weights_.end()) ? false : true;
     //throw std::logic_error("Student implementation required: containsEdge");
 }
 
