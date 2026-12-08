@@ -157,7 +157,7 @@ std::vector<Graph::Vertex> Graph::dfs(const Vertex& start) const {
                 visited[*cur] = 0;
                 globalStack.push_back({adjacency_.find(*cur)->second, 0});
         } it++; } //progress the iterator
-    } return visits;
+    } return visits; //WARNING: no continuity in disconnected graph
     //throw std::logic_error("Student implementation required: dfs");
 }
 
@@ -185,8 +185,8 @@ std::vector<Graph::Vertex> Graph::shortestPath(const Vertex& from, const Vertex&
             if (*cur == to) { //found a path
                 std::vector<Graph::Vertex> path;
                 for (auto i = globalStack.begin(); i != globalStack.end()-1; i++) {
-                    try {path.push_back(i->first.at(i->second));} //for some reason, i->second may reach .end() despite pop
-                    catch (...) {path.push_back(i->first.back());}
+                    //try {path.push_back(i->first.at(i->second));} //for some reason, i->second may reach .end() despite pop
+                    //catch (...) {path.push_back(i->first.back());}
                 } path.push_back(to);
                 paths.push_back(path);
             } if (visited.find(*cur) == visited.end()) { //only add node and out-neighbors if not visited
