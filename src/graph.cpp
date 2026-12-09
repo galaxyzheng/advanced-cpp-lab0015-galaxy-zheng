@@ -166,45 +166,38 @@ bool Graph::hasPath(const Vertex& from, const Vertex& to) const {
 }
 
 std::vector<Graph::Vertex> Graph::shortestPath(const Vertex& from, const Vertex& to) const {
-    if (!containsVertex(from) || !containsVertex(to) || !hasPath(from, to)) return {};
-    //modified dfs for path snapshotting
-    std::unordered_map<Graph::Vertex, int> visited;
-    std::vector<Graph::Vertex> IV = {from};
-    std::vector<std::vector<Graph::Vertex>> paths;
-    std::vector<std::pair<std::vector<Graph::Vertex>, int>> globalStack = {{IV, 0}};
-    while (!globalStack.empty()) {
-        int& it = globalStack.back().second;
-        auto cur = globalStack.back().first.begin() + it;
-        if (cur == globalStack.back().first.end()) globalStack.pop_back();
-        else { 
-            if (*cur == to) { //found a path
-                std::vector<Graph::Vertex> path;
-                for (auto i = globalStack.begin(); i != globalStack.end()-1; i++) {
-                    if (i == globalStack.end()) {throw std::logic_error("stack out of range");}
-                    if (i->second < static_cast<int>(i->first.size())) {path.push_back(i->first.at(i->second));} //for some reason, i->second may reach .end() despite pop
-                    else {path.push_back(i->first.back());}
-                } path.push_back(to);
-                paths.push_back(path);
-            } if (visited.find(*cur) == visited.end()) { //only add node and out-neighbors if not visited
-                visited.insert({*cur,0});
-                if (adjacency_.find(*cur) == adjacency_.end()) {throw std::logic_error("adj out of range");}
-                globalStack.push_back({adjacency_.find(*cur)->second, 0});
-            } it++;
-        } //progress the iterator
-    } int length = 999999; //+inf
-    std::vector<Graph::Vertex> shortPath;
-    for (auto path : paths) { //examine saved paths  
-        int count = 0;
-        for (auto i = path.begin(); i != path.end(); i++) {
-            if (i+1 == path.end()) break;
-            if (*i == *(i+1)) {path.pop_back(); break;}
-            auto it = weights_.find({*i, *(i+1)});
-            if (it != weights_.end()) count += weights_.find({*i, *(i+1)})->second;
-            else {throw std::logic_error("weight out of range");}
-        } if (count < length) {
-            length = count;
-            shortPath = path;
+    if (!hasPath(from, to)) return {};
+    //dijkstra-ish
+    std::vector<std::pair<std::vector<Graph::Vertex>, int>> distances = {{{from}, 0}};
+    std::unordered_map<Graph::Vertex, bool> visited = {{from, true}};
+    std::pair<std::vector<Graph::Vertex>, int> shortest = {{}, 999999}; //set to +inf
+    int dist = 0;
+    std::vector<std::vector<Graph::Vertex>> queue = {{from}};
+    while (!queue.empty()) {
+        std::vector<Graph::Vertex> cur = queue.front();
+        queue.erase(queue.begin());
+        std::vector<Graph::Vertex> path = cur;
+        for (auto e : adjacency_.find(cur.back())->second) {
+            path.push_back(e);
+            auto it = distances.end();
+            while (it != distances.begin()) { // should be among the most recent if exists, so iterate backward
+                it--;
+                if (it->first == cur) break;
+            }
+            if (it != distances.begin() || distances[0].first == cur) { // only exists if path still shorter than shortest
+                if (weights_.find({cur.back(), e}) == weights_.end()) {throw std::logic_error("weight out of range");}
+                else {dist = weights_.find({cur.back(), e})->second + it->second;}
+                if (dist < shortest.second) { //do not waste space on paths longer than shortest
+                    distances.push_back({path, dist}); 
+                } if (e == to) { //found a path
+                    if (shortest.first.empty() || dist < shortest.second) shortest = {path, dist};
+                }
+                if (visited.find(cur.back()) != visited.end()) { //loop prevention
+                    visited.insert({cur.back(), true});
+                    queue.push_back(path);
+                }
+            }  path.pop_back(); //reuse of path
         }
-    } return shortPath;
+    } return shortest.first;
     //throw std::logic_error("Student implementation required: shortestPath");
 }
