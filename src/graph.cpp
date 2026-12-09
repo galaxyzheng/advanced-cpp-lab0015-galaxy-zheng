@@ -45,16 +45,12 @@ bool Graph::addEdge(const Vertex& from, const Vertex& to, int weight) {
 bool Graph::removeVertex(const Vertex& vertex) {
     auto it = adjacency_.find(vertex);
     if (it == adjacency_.end()) return false;
-    adjacency_.erase(it);
-    for (auto i = weights_.begin(); i != weights_.end(); i++) {
-        if (i->first.first == vertex) weights_.erase(i); //out edge
-        if (i->first.second == vertex) { //in edge
-            it = adjacency_.find(i->first.first);
-            for (auto e = it->second.begin(); e != it->second.end(); i++) {
-                if (*e == vertex) {it->second.erase(e); break;}
-            } weights_.erase({i->first.first, vertex});
-        }
-    } return true;
+    for (auto i : adjacency_) {
+        if (i.first == vertex) continue;
+        removeEdge(vertex, i.first);
+        removeEdge(i.first, vertex);
+    } adjacency_.erase(it);
+    return true;
     //throw std::logic_error("Student implementation required: removeVertex");
 }
 
